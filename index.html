@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Click & Score Power Game</title>
+  <style>
+    body {
+      font-family: 'Verdana', sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      color: white;
+      margin: 0;
+      padding: 50px;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px #000;
+    }
+
+    #score {
+      font-size: 2rem;
+      margin: 20px 0;
+    }
+
+    #timer {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    #clickButton {
+      padding: 20px 40px;
+      font-size: 1.5rem;
+      background-color: #ffeb3b;
+      color: #000;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+      box-shadow: 0 5px #c6a700;
+    }
+
+    #clickButton:hover {
+      transform: scale(1.2) rotate(5deg);
+      background-color: #fff176;
+    }
+
+    #clickButton:active {
+      transform: scale(1) rotate(0deg);
+      box-shadow: 0 2px #c6a700;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Click & Score Power Game 🎮</h1>
+<p id="timer">Time Left: <span id="time">10</span>s</p>
+<p>Score: <span id="score">0</span></p>
+<button id="clickButton">Click Me!</button>
+
+<audio id="bgMusic" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let score = 0;
+let highScore = localStorage.getItem('highScore') || 0;
+let timeLeft = 10;
+let gameRunning = false;
+
+const scoreDisplay = document.getElementById('score');
+const timeDisplay = document.getElementById('time');
+const button = document.getElementById('clickButton');
+const bgMusic = document.getElementById('bgMusic');
+
+function startGame() {
+  if(!gameRunning){
+    gameRunning = true;
+    bgMusic.play();
+    const timer = setInterval(() => {
+      timeLeft--;
+      timeDisplay.textContent = timeLeft;
+      if(timeLeft <= 0){
+        clearInterval(timer);
+        gameRunning = false;
+        bgMusic.pause();
+        alert(`⏰ Time's up! Your score: ${score}.\nHigh Score: ${highScore}`);
+        score = 0;
+        timeLeft = 10;
+        scoreDisplay.textContent = score;
+        timeDisplay.textContent = timeLeft;
+      }
+    }, 1000);
+  }
+}
+
+button.addEventListener('click', () => {
+  if(!gameRunning) startGame();
+  score++;
+  scoreDisplay.textContent = score;
+
+  // Update high score
+  if(score > highScore){
+    highScore = score;
+    localStorage.setItem('highScore', highScore);
+  }
+
+  // Fun celebration every 5 points
+  if(score % 5 === 0){
+    button.style.backgroundColor = ['#ffeb3b','#4caf50','#00bcd4','#ff4081'][Math.floor(Math.random()*4)];
+  }
+});
+</script>
+
+</body>
+</html>
